@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Random Quote Generator</title>
+<meta name="claude:search" content="A random quote generator. Shows a quote and its author when opened, and a different one each time you press New Quote. Minimal single-card design with large serif type and soft changing colors.">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;color-scheme:light;--bg:#e6eee9;--ink:#14302b;--muted:#48635d;--btn:#14302b;--btn-ink:#fff;--h:150;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--ink:#eef4f1;--muted:#a9bdb7;--btn:#eef4f1;--btn-ink:#10201d}}
+:root[data-theme="dark"]{color-scheme:dark;--ink:#eef4f1;--muted:#a9bdb7;--btn:#eef4f1;--btn-ink:#10201d}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{background:hsl(var(--h) 28% 91%);color:var(--ink);font-family:Figtree,system-ui,sans-serif;display:grid;place-items:center;padding:24px;transition:background-color .5s}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background:hsl(var(--h) 22% 11%)}}
+:root[data-theme="dark"] body{background:hsl(var(--h) 22% 11%)}
+main{width:100%;max-width:40rem}
+.mark{font:7rem/.7 Newsreader,Georgia,serif;color:var(--muted);height:3.5rem;user-select:none}
+figure{margin:0;min-height:17rem;display:flex;flex-direction:column;justify-content:center}
+blockquote{margin:0;font:400 clamp(1.7rem,5.5vw,2.7rem)/1.25 Newsreader,Georgia,serif;text-wrap:balance}
+figcaption{margin-top:1.25rem;font-size:1.05rem;font-weight:600;color:var(--muted)}
+cite{display:block;margin-top:.25rem;font-style:normal;font-weight:400;font-size:.95rem}
+button{margin-top:2rem;font:600 1rem Figtree,system-ui,sans-serif;background:var(--btn);color:var(--btn-ink);border:0;border-radius:999px;padding:.9rem 1.8rem;cursor:pointer}
+button:hover{opacity:.88}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){body{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="mark" aria-hidden="true">“</div>
+<figure aria-live="polite">
+<blockquote id="text"></blockquote>
+<figcaption><span id="author"></span><cite id="source"></cite></figcaption>
+</figure>
+<button id="next" type="button">New Quote</button>
+</main>
+<script>
+const quotes = [
+[
+"The only way to have a friend is to be one.",
+"Ralph Waldo Emerson",
+"“Friendship”, 1841"
+],
+[
+"Nothing great was ever achieved without enthusiasm.",
+"Ralph Waldo Emerson",
+"“Circles”, 1841"
+],
+[
+"Trust thyself: every heart vibrates to that iron string.",
+"Ralph Waldo Emerson",
+"“Self-Reliance”, 1841"
+],
+[
+"Our life is frittered away by detail.",
+"Henry David Thoreau",
+"Walden, 1854"
+],
+[
+"Well done is better than well said.",
+"Benjamin Franklin",
+"Poor Richard’s Almanack, 1737"
+],
+[
+"Lost time is never found again.",
+"Benjamin Franklin",
+"Poor Richard’s Almanack, 1748"
+],
+[
+"Brevity is the soul of wit.",
+"William Shakespeare",
+"Hamlet, Act 2, Scene 2"
+],
+[
+"To err is human, to forgive, divine.",
+"Alexander Pope",
+"An Essay on Criticism, 1711"
+],
+[
+"A thing of beauty is a joy for ever.",
+"John Keats",
+"Endymion, 1818"
+],
+[
+"There is no charm equal to tenderness of heart.",
+"Jane Austen",
+"Emma, 1815"
+],
+[
+"We are all in the gutter, but some of us are looking at the stars.",
+"Oscar Wilde",
+"Lady Windermere’s Fan, 1892"
+],
+[
+"Experience is the name every one gives to their mistakes.",
+"Oscar Wilde",
+"Lady Windermere’s Fan, 1892"
+],
+[
+"If there is no struggle there is no progress.",
+"Frederick Douglass",
+"West India Emancipation speech, 1857"
+],
+[
+"The best way out is always through.",
+"Robert Frost",
+"“A Servant to Servants”, 1914"
+],
+[
+"Imagination is more important than knowledge.",
+"Albert Einstein",
+"Saturday Evening Post interview, 1929"
+],
+[
+"Life is either a daring adventure or nothing.",
+"Helen Keller",
+"Let Us Have Faith, 1940"
+],
+[
+"Do what you can, with what you’ve got, where you are.",
+"Squire Bill Widener",
+"Quoted in Theodore Roosevelt’s Autobiography, 1913"
+]
+];
+const $ = id => document.getElementById(id);
+let deck = [], last = -1, hue = Math.random() * 360;
+
+// Shuffled deck: every quote appears once before any repeats.
+function refill(){
+  deck = quotes.map((_, i) => i);
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  // Avoid showing the same quote twice in a row.
+  if (deck[deck.length - 1] === last) deck.reverse();
+}
+function show(){
+  if (!deck.length) refill();
+  last = deck.pop();
+  const [text, author, source] = quotes[last];
+  $("source").textContent = source;
+  $("text").textContent = text;
+  $("author").textContent = author;
+  hue = (hue + 67) % 360;
+  document.documentElement.style.setProperty("--h", hue);
+}
+$("next").addEventListener("click", show);
+show();
+</script>
+</body>
+</html>
